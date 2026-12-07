@@ -1,8 +1,7 @@
 // Mon cabinet : fonctionnement hors connexion. Ne contient et ne voit aucune donnée client
 // (les données restent chiffrées dans l'appareil, jamais dans ce cache).
-const C = "mon-cabinet-v1";
-const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png",
-  "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"];
+const C = "mon-cabinet-v3";
+const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
