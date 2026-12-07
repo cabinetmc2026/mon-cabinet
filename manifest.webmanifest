@@ -1,0 +1,15 @@
+{
+  "name": "Mon cabinet",
+  "short_name": "Mon cabinet",
+  "description": "Gestion de mes dossiers d’avocate : clients, échéances, agenda, temps et facturation. Données chiffrées sur l’appareil.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f9",
+  "theme_color": "#2c6e63",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon cabinet, prototype</title>
+<meta name="claude:search" content="Prototype de logiciel de gestion de cabinet d’avocat, avec données fictives : clients, fiches dossiers, échéances et calcul des délais, agenda en liste ou en semaine avec créneaux libres, suivi du temps, facturation avec factures et devis en PDF, modèles d’actes, mot de passe avec chiffrement des données, clé de secours, synchronisation par fichier chiffré et sauvegarde. Interface sobre en français, pour ordinateur, téléphone et tablette. Proche d’un outil de suivi de dossiers ou de facturation au temps passé.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2c6e63">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon cabinet">
+<style>
+:root{--bg:#f5f7f9;--s:#fff;--t:#16212c;--m:#5c6773;--a:#2c6e63;--at:#fff;--b:#d9dfe5;--d:#a4343a;--w:#8a5a00;--tint:#eaf0f3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--s:#16202a;--t:#e6ebef;--m:#93a1ae;--a:#6fc2b0;--at:#0b1a17;--b:#2a3844;--d:#ff9a9f;--w:#f0bf62;--tint:#1b2733;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161d;--s:#16202a;--t:#e6ebef;--m:#93a1ae;--a:#6fc2b0;--at:#0b1a17;--b:#2a3844;--d:#ff9a9f;--w:#f0bf62;--tint:#1b2733;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+h1,h2{font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:.01em}
+h1{font-size:1.6rem;margin:0 0 2px}
+h2{font-size:1.1rem;margin:0 0 8px}
+.mut{color:var(--m)}.small{font-size:.85rem}[hidden]{display:none!important}
+nav{display:flex;gap:22px;overflow-x:auto;border-bottom:1px solid var(--b);margin-top:14px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;color:var(--m);font:inherit;padding:8px 0;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--t);border-color:var(--a);font-weight:600}
+.panel{background:var(--s);border-top:3px solid var(--a);padding:2px 16px 6px;margin:16px 0}
+.form{background:var(--tint);padding:14px;border-radius:4px;margin:16px 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:10px}
+input,select,textarea{font:inherit;color:var(--t);background:var(--s);border:1px solid var(--b);border-radius:6px;padding:8px;width:100%;box-sizing:border-box}
+input[type=checkbox]{width:20px;height:20px;flex:none}
+.btn{background:var(--a);color:var(--at);border:0;border-radius:6px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.link{background:none;border:0;color:var(--m);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.x{background:none;border:0;color:var(--m);font-size:1.4rem;line-height:1;cursor:pointer;padding:0 4px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--b)}
+.item:last-child{border-bottom:0}
+.grow{flex:1;min-width:0}
+.done{text-decoration:line-through;color:var(--m)}
+.late{color:var(--d);font-weight:600}.soon{color:var(--w);font-weight:600}
+.alert{border-left:4px solid var(--w);background:var(--s);padding:10px 14px;margin:14px 0}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td,th{padding:8px;border-bottom:1px solid var(--b);text-align:left;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
+.tile{border:0;border-radius:20px;padding:22px 18px;text-align:left;font:inherit;color:#fff;cursor:pointer;transition:transform .15s}
+.tile:hover{transform:translateY(-3px) rotate(-.6deg)}
+.tile b{display:block;font-size:1.15rem;margin:4px 0}.tile .big{font-size:2.3rem}
+.t1{background:#2c6e63}.t2{background:#8a5a00}.t3{background:#5a4a9c}.t4{background:#1f6fa8}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.kpi div{background:var(--s);border:1px solid var(--b);border-radius:14px;padding:12px}.kpi b{display:block;font-size:1.25rem;color:var(--t)}
+.chip{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.8rem;background:var(--tint)}
+.day{width:56px;text-align:center;border-radius:12px;background:var(--tint);padding:4px;flex:none;font-size:.8rem}.day b{display:block;font-size:1.3rem;line-height:1.1}
+.seg{display:inline-flex;border:1px solid var(--b);border-radius:99px;overflow:hidden}.seg button{background:var(--s);color:var(--t);border:0;padding:8px 16px;font:inherit;cursor:pointer}.seg button.on{background:var(--a);color:var(--at);font-weight:600}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.cal{overflow-x:auto;background:var(--s);border-top:3px solid var(--a)}
+.cg{display:grid;grid-template-columns:44px repeat(7,minmax(96px,1fr));min-width:760px}
+.ch{padding:6px 4px;text-align:center;border-bottom:1px solid var(--b);font-size:.85rem}.ch.now{color:var(--a);font-weight:700}
+.dl{font-size:.72rem;background:var(--tint);border-radius:6px;padding:1px 5px;margin-top:3px;text-align:left;font-weight:400;color:var(--t)}
+.hr{height:48px;border-top:1px solid var(--b);font-size:.7rem;color:var(--m);text-align:right;padding-right:4px;box-sizing:border-box}
+.col{position:relative;overflow:hidden;border-left:1px solid var(--b);background-image:linear-gradient(var(--b) 1px,transparent 1px);background-size:100% 48px}
+.ev{position:absolute;left:2px;right:2px;border-radius:8px;padding:2px 5px;font-size:.74rem;line-height:1.2;color:#fff;overflow:hidden;box-sizing:border-box}
+.ev-audience{background:#a4343a}.ev-expertise{background:#5a4a9c}.ev-rdv{background:#1f6fa8}.ev-tache{background:#2c6e63}
+.rk{font:600 clamp(.95rem,4.2vw,1.25rem)/1.6 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;background:var(--s);border:2px dashed var(--a);border-radius:10px;padding:12px;margin:12px 0;user-select:all;text-align:center}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Mon cabinet</h1>
+<div class="mut">🔐 Données chiffrées sur cet appareil. Version de test : n’y saisissez encore aucun dossier réel.</div>
+<div id="alert"></div>
+<nav id="nav"></nav>
+<main id="app"></main>
+<div id="foot"></div>
+</div>
+<script>
+const K="cabinet-proto-v2";
+const TABS=[["accueil","Accueil"],["dossiers","Clients et dossiers"],["fiche","Fiche dossier"],["recherche","Recherche"],["facturation","Facturation"],["agenda","Agenda"],["modeles","Modèles d’actes"],["temps","Temps"],["notes","Notes et documents"],["reglages","Réglages"]];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>iso(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const diff=s=>Math.round((new Date(s+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
+const fd=s=>new Date(s+"T00:00:00").toLocaleDateString("fr-FR");
+const eur=n=>n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const g=id=>document.getElementById(id).value.trim();
+function demo(){return{
+ clients:[{id:"c1",type:"physique",nom:"Martin",prenom:"Claire",email:"c.martin@exemple.fr",tel:"06 00 00 00 00",adresse:"12 rue des Lilas, 75000 Ville (fictif)"},{id:"c2",type:"morale",nom:"Exemple",forme:"SARL",siren:"123 456 789",siege:"5 avenue du Test, 69000 Ville (fictif)",rep:"M. Dupont",email:"",tel:""}],
+ dossiers:[{id:"d1",cl:"c1",titre:"Litige locatif",statut:"En cours"},{id:"d2",cl:"c2",titre:"Recouvrement de créance",statut:"En cours"}],
+ echeances:[{id:"e1",d:"d1",lib:"Réponse à la mise en demeure",date:addDays(-2),fait:false},{id:"e2",d:"d1",lib:"Dépôt des conclusions",date:addDays(5),fait:false},{id:"e3",d:"d2",lib:"Audience",date:addDays(21),fait:false}],
+ temps:[{id:"t1",d:"d1",date:addDays(-3),h:1.5,taux:200,desc:"Analyse du bail"},{id:"t2",d:"d2",date:addDays(-1),h:0.75,taux:200,desc:"Appel avec le client"}],
+ notes:[{id:"n1",d:"d1",date:addDays(-3),texte:"Le bail prévoit un préavis de six mois. À vérifier avec les pièces."}],
+ docs:[{id:"f1",d:"d1",nom:"Bail commercial.pdf"}],
+ events:demoEv(),
+ factures:[{id:"i1",d:"d1",num:"2026-001",date:addDays(-20),ech:addDays(-5),ht:300,tva:20,statut:"Émise",desc:"Honoraires, phase amiable"}]}}
+const K3="mon-cabinet-v3",IT=600000,te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function kek(secret,salt){const m=await crypto.subtle.importKey("raw",te.encode(secret),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:IT,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function aes(key,bytes){const iv=rnd(12);return{iv:b64(iv),ct:b64(new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,bytes)))}}
+async function unaes(key,o){return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(o.iv)},key,ub64(o.ct)))}
+const dek=raw=>crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
+async function wrap(secret,raw){const salt=rnd(16);return Object.assign({salt:b64(salt)},await aes(await kek(secret,salt),raw))}
+async function unwrap(secret,w){return unaes(await kek(secret,ub64(w.salt)),w)}
+const normRK=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const ALPH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function newRK(){let s="";rnd(24).forEach(x=>s+=ALPH[x&31]);return s.match(/.{4}/g).join("-")}
+let RAW=null,DK=null,ENV=null,lk="",RK="",pendImp=null,instP=null;
+function readEnv(){try{const r=localStorage.getItem(K3);return r?JSON.parse(r):null}catch(e){return null}}
+function writeEnv(){try{localStorage.setItem(K3,JSON.stringify(ENV));return true}catch(e){bmsg="Enregistrement impossible : la mémoire de cet appareil est pleine.";return false}}
+function norm(s){s=s||demo();["clients","dossiers","echeances","temps","notes","docs","factures","fonds"].forEach(k=>s[k]=s[k]||[]);s.events=s.events||demoEv();s.cab=s.cab||{};delete s.pin;return s}
+let saving=Promise.resolve();
+function save(){if(!DK||!S)return;const snap=te.encode(JSON.stringify(S)),key=DK;saving=saving.then(async()=>{const o=await aes(key,snap);ENV=Object.assign({},ENV,{data:o,maj:Date.now()});writeEnv()}).catch(()=>{})}
+async function openWith(raw){const k=await dek(raw),s=ENV.data?JSON.parse(td.decode(await unaes(k,ENV.data))):null;RAW=raw;DK=k;S=norm(s);lastAct=Date.now();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+async function create(pw){const raw=rnd(32);RK=newRK();let old=null;try{const r=localStorage.getItem(K);if(r)old=JSON.parse(r)}catch(e){}
+ ENV={v:3,app:"mon-cabinet",wp:await wrap(pw,raw),wr:await wrap(normRK(RK),raw),pwAt:Date.now()};RAW=raw;DK=await dek(raw);S=norm(old);save();await saving;try{localStorage.removeItem(K)}catch(e){}lk="key";lastAct=Date.now()}
+const gv=id=>{const e=document.getElementById(id);return e?e.value:""};
+const lmsg=m=>{pmsg=m;render()};
+async function work(f){pmsg="⏳ Chiffrement en cours, patientez quelques secondes…";render();await new Promise(r=>setTimeout(r,40));const w=pmsg;try{await f()}catch(e){pmsg="Une erreur est survenue. Réessayez."}if(pmsg===w)pmsg="";render()}
+const readF=(f,cb)=>{if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result);r.readAsText(f)};
+const stamp=()=>{const d=new Date();return today()+"-"+String(d.getHours()).padStart(2,"0")+"h"+String(d.getMinutes()).padStart(2,"0")};
+const dt=t=>new Date(t).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"});
+function applyImp(){const{o,data}=pendImp;pendImp=null;S=norm(data);let x="";if((o.pwAt||0)>(ENV.pwAt||0)){ENV.wp=o.wp;ENV.wr=o.wr;ENV.pwAt=o.pwAt;x=" Le mot de passe et la clé de secours sont maintenant ceux de l’appareil d’où vient le fichier."}bmsg="Cabinet récupéré (version du "+dt(o.maj)+")."+x;commit()}
+ENV=readEnv();
+let S=null,tab="accueil",sel="",armed=false,q="",mod="mdm",av="liste",wk=monday(today()),pend=null,full=false,confl=null,bmsg="",ind="",pmsg="",dcalc="";
+const cn=c=>c.type==="morale"?c.nom:[c.prenom,c.nom].filter(Boolean).join(" ");
+const dn=id=>{const d=S.dossiers.find(x=>x.id==id);if(!d)return "Dossier supprimé";const c=S.clients.find(x=>x.id==d.cl);return d.titre+(c?" ("+cn(c)+")":"")};
+const dopts=s=>S.dossiers.map(d=>`<option value="${d.id}" ${d.id==s?"selected":""}>${esc(dn(d.id))}</option>`).join("");
+
+function vD(){
+ const rows=S.dossiers.map(d=>{const c=S.clients.find(x=>x.id==d.cl)||{};
+  const e=S.echeances.filter(x=>x.d==d.id&&!x.fait).length;
+  const t=S.temps.filter(x=>x.d==d.id);const h=t.reduce((a,x)=>a+x.h,0),m=t.reduce((a,x)=>a+x.h*x.taux,0);
+  const det=c.type==="morale"?[c.forme,c.capital?"capital "+c.capital:"",c.siren?"SIREN "+c.siren:"",c.siret?"SIRET "+c.siret:"",c.rcs?"RCS "+c.rcs:"",c.tva?"TVA "+c.tva:"",c.siege,c.rep?"représentée par "+c.rep:"",c.email,c.tel]:[c.adresse,c.email,c.tel];const contact=det.filter(Boolean).map(esc).join(", ");
+  return `<div class="item"><div class="grow"><b>${esc(d.titre)}</b><div>${esc(c.nom?cn(c):"")} <span class="mut small">${c.type==="morale"?"(personne morale)":"(personne physique)"}</span></div>${contact?`<div class="mut small">${contact}</div>`:""}<div class="small ${einv(c)[1]?"mut":"soon"}">${esc(einv(c)[0])}</div><div class="small">${[d.juridiction,d.rg?"RG "+d.rg:"",d.adverse?"contre "+d.adverse:"",d.conf?"confrère : "+d.conf:"",d.aj&&d.aj!="Sans aide"?d.aj:"",d.etape].filter(Boolean).map(esc).join(", ")}</div><div class="mut small">${e} échéance(s) ouverte(s), ${+h.toFixed(2)} h enregistrées, ${eur(m)} d’honoraires</div></div>
+  <select style="width:auto" data-a="statut" data-id="${d.id}">${["En cours","En attente","Clos"].map(s=>`<option ${s==d.statut?"selected":""}>${s}</option>`).join("")}</select>
+  <button class="x" data-a="delD" data-id="${d.id}" title="Supprimer le dossier">×</button></div>`}).join("")||`<p class="mut">Aucun dossier pour l’instant. Ajoutez d’abord un client, puis son dossier.</p>`;
+ return `<div class="form"><h2>Nouveau client</h2><select id="c_k" data-a="ctype" style="margin-bottom:10px"><option value="physique">Personne physique</option><option value="morale">Personne morale</option></select>
+ ${cform()}
+ 
+ <button class="btn" data-a="addC">Ajouter le client</button></div>
+ <div class="form"><h2>Nouveau dossier</h2><div class="row"><select id="d_c">${S.clients.map(c=>`<option value="${c.id}">${esc(cn(c))}</option>`).join("")}</select><input id="d_t" placeholder="Intitulé du dossier"><input id="d_j" placeholder="Juridiction"><input id="d_r" placeholder="N° de RG"><input id="d_a" placeholder="Partie adverse"><input id="d_f" placeholder="Confrère adverse"><select id="d_h"><option>Sans aide</option><option>Aide juridictionnelle</option><option>Protection juridique</option></select><input id="d_e" placeholder="Étape de la procédure"></div>${confl?`<div class="alert"><b>Conflit d’intérêts possible :</b><br>${confl.msgs.map(esc).join("<br>")}<p><button class="btn" data-a="addDf">Ajouter malgré tout</button> <button class="link" data-a="noD">Annuler</button></p></div>`:""}<button class="btn" data-a="addD">Ajouter le dossier</button></div>
+ <div class="panel">${rows}</div>`}
+
+function vE(){
+ const L=[...S.echeances].sort((a,b)=>a.fait-b.fait||a.date.localeCompare(b.date));
+ const rows=L.map(x=>{const n=diff(x.date);
+  const p=x.fait?`<span class="mut">Fait</span>`:n<0?`<span class="late">En retard de ${-n} j</span>`:n==0?`<span class="soon">Aujourd’hui</span>`:`<span class="${n<=7?"soon":"mut"}">Dans ${n} j</span>`;
+  return `<div class="item"><div class="day"><b>${x.date.slice(8)}</b>${MOIS[+x.date.slice(5,7)-1]}</div><input type="checkbox" data-a="togE" data-id="${x.id}" ${x.fait?"checked":""} aria-label="Marquer comme fait"><div class="grow"><b class="${x.fait?"done":""}">${esc(x.lib)}</b>${x.k&&x.k!=="Échéance simple"?` <span class="chip">${esc(x.k)}</span>`:""}<div class="mut small">${esc(dn(x.d))}, le ${fd(x.date)}</div></div>${p}<button class="x" data-a="delE" data-id="${x.id}" title="Supprimer">×</button></div>`}).join("")||`<p class="mut">Aucune échéance. Ajoutez la première ci-dessus.</p>`;
+ return `<div class="form"><h2>Nouvelle échéance</h2><div class="row"><select id="e_d">${dopts()}</select><select id="e_k">${["Échéance simple","Prescription","Délai d’appel","Délai d’opposition","Autre délai de recours"].map(k=>`<option>${k}</option>`).join("")}</select><input id="e_l" placeholder="Intitulé (ex. dépôt des conclusions)"><input id="e_t" type="date" value="${today()}"></div>
+ <div class="row" style="align-items:center"><label class="small mut">Calculer à partir de (signification, notification…)<input id="e_s" type="date" value="${today()}"></label><select id="e_p" aria-label="Durée du délai">${DELAIS.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join("")}</select><button class="link" data-a="calc">Calculer la date limite</button></div><p class="small" id="e_c">${esc(dcalc)}</p>
+ <button class="btn" data-a="addE">Ajouter l’échéance</button></div>
+ <div class="panel">${rows}</div>`}
+
+function vT(){
+ const by=S.dossiers.map(d=>{const t=S.temps.filter(x=>x.d==d.id);return{id:d.id,h:t.reduce((a,x)=>a+x.h,0),m:t.reduce((a,x)=>a+x.h*x.taux,0)}});
+ const tot=by.reduce((a,x)=>a+x.m,0);
+ const sum=by.map(x=>`<tr><td>${esc(dn(x.id))}</td><td>${+x.h.toFixed(2)} h</td><td>${eur(x.m)}</td></tr>`).join("");
+ const L=[...S.temps].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${fd(x.date)}</td><td>${esc(dn(x.d))}</td><td>${esc(x.desc)}</td><td>${x.h} h</td><td>${eur(x.h*x.taux)}</td><td><button class="x" data-a="delT" data-id="${x.id}" title="Supprimer">×</button></td></tr>`).join("");
+ return `${chrUI()}<div class="form"><h2>Nouvelle saisie de temps</h2><div class="row"><select id="t_d">${dopts()}</select><input id="t_t" type="date" value="${today()}"><input id="t_h" inputmode="decimal" placeholder="Durée en heures (ex. 1,5)"><input id="t_r" inputmode="decimal" value="200" aria-label="Taux horaire en euros"></div><input id="t_x" placeholder="Description du travail" style="margin-bottom:10px"><button class="btn" data-a="addT">Enregistrer le temps</button></div>
+ <div class="panel"><h2 style="margin-top:12px">Honoraires par dossier</h2><div class="sc"><table>${sum}<tr><th>Total</th><th></th><th>${eur(tot)}</th></tr></table></div></div>
+ <div class="panel"><h2 style="margin-top:12px">Détail des saisies</h2><div class="sc"><table>${L||"<tr><td class='mut'>Aucune saisie.</td></tr>"}</table></div></div>`}
+
+function vN(){
+ if(!S.dossiers.length)return `<p class="mut">Créez d’abord un dossier pour y ajouter des notes.</p>`;
+ if(!S.dossiers.some(d=>d.id==sel))sel=S.dossiers[0].id;
+ const N=S.notes.filter(x=>x.d==sel).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="item"><div class="grow"><div class="mut small">${fd(x.date)}</div>${esc(x.texte).replace(/\n/g,"<br>")}</div><button class="x" data-a="delN" data-id="${x.id}" title="Supprimer">×</button></div>`).join("")||`<p class="mut">Aucune note pour ce dossier.</p>`;
+ const D=S.docs.filter(x=>x.d==sel).map(x=>`<div class="item"><span class="grow">${esc(x.nom)}</span><button class="x" data-a="delDoc" data-id="${x.id}" title="Supprimer">×</button></div>`).join("")||`<p class="mut">Aucun document référencé.</p>`;
+ return `<div class="form"><h2>Dossier</h2><select data-a="selD">${dopts(sel)}</select></div>
+ <div class="form"><h2>Nouvelle note</h2><textarea id="n_t" rows="3" placeholder="Votre note"></textarea><p><button class="btn" data-a="addN">Ajouter la note</button></p></div>
+ <div class="panel">${N}</div>
+ <div class="form"><h2>Documents</h2><p class="mut small">Dans ce prototype, seuls les noms de fichiers sont référencés. Le stockage sécurisé des fichiers viendra avec l’hébergement.</p><div class="row"><input id="n_f" placeholder="Nom du document (ex. Assignation.pdf)"></div><button class="btn" data-a="addDoc">Référencer le document</button></div>
+ <div class="panel">${D}</div>`}
+
+const TVA=20,MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const FIELDS={physique:[["civ","Civilité (Mme, M.)"],["nom","Nom"],["prenom","Prénom"],["naiss","Date de naissance"],["email","E-mail"],["tel","Téléphone"],["adresse","Adresse"],["adrf","Adresse de facturation, si différente"]],morale:[["nom","Dénomination sociale"],["forme","Forme sociale (SARL, SAS…)"],["capital","Capital social"],["siren","SIREN"],["siret","SIRET de l’établissement"],["rcs","Ville du RCS"],["tva","N° de TVA intracommunautaire"],["siege","Siège social"],["adrf","Adresse de facturation, si différente"],["rep","Représentant légal"],["email","E-mail de facturation"],["tel","Téléphone"],["svc","Code service ou n° d’engagement (client public)"],["delai","Délai de paiement en jours"]]};
+const cform=()=>["physique","morale"].map(k=>`<div class="row" id="cf_${k}" ${k=="morale"?"hidden":""}>${FIELDS[k].map(([f,l])=>`<input id="${k}_${f}" placeholder="${l}">`).join("")}</div>`).join("");
+const einv=c=>{if(c.type!=="morale")return["Particulier : hors facturation électronique entre entreprises (à vérifier pour la déclaration des données)",true];const m=[];if(!c.siren)m.push("SIREN");if(!(c.adrf||c.siege))m.push("adresse");if(!c.tva)m.push("n° de TVA");return m.length?["Facturation électronique, à compléter : "+m.join(", "),false]:["Fiche prête pour la facturation électronique",true]};
+const aFact=()=>S.temps.filter(x=>!x.fact).reduce((a,x)=>a+x.h*x.taux,0);
+const ttc=f=>f.ht*(1+f.tva/100);
+const retard=f=>f.statut==="Émise"&&diff(f.ech)<0;
+const R=(t,o)=>Object.entries(o).reduce((a,[k,v])=>a.split("{"+k+"}").join(v),t);
+const MODELES=[{id:"mdm",nom:"Mise en demeure",txt:`[Destinataire]
+[Adresse]
+
+Le {date}
+
+Objet : mise en demeure, {dossier}
+
+Madame, Monsieur,
+
+J’interviens en qualité de conseil de {client}.
+
+Par la présente, je vous mets en demeure de [obligation à exécuter ou somme à payer] dans un délai de [délai] jours à compter de la réception de ce courrier.
+
+À défaut, mon client se réservera le droit d’engager toute procédure utile et de solliciter la réparation de son préjudice.
+
+Je vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations distinguées.
+
+Maître [Nom]`},{id:"hon",nom:"Convention d’honoraires",txt:`Convention d’honoraires
+
+Entre {client}, demeurant ou ayant son siège au {adresse}, ci-après « le client »,
+et Maître [Nom], avocate au Barreau de [Ville], ci-après « l’avocate ».
+
+Objet : {dossier}.
+
+Les honoraires sont fixés au taux horaire de {taux} € HT, TVA en sus au taux en vigueur, selon le temps effectivement consacré au dossier.
+
+[Provision, frais et débours, modalités de règlement, médiation.]
+
+Fait à [Ville], le {date}, en deux exemplaires.
+
+Le client                                   L’avocate`},{id:"pcs",nom:"Courrier de transmission de pièces",txt:`[Destinataire]
+
+Le {date}
+
+Objet : {dossier}
+
+Maître, Madame, Monsieur,
+
+Pour {client}, je vous prie de trouver ci-joint les pièces suivantes :
+- [pièce 1]
+- [pièce 2]
+
+Je reste à votre disposition et vous prie d’agréer l’expression de mes salutations distinguées.
+
+Maître [Nom]`}];
+function vA(){const o=S.echeances.filter(x=>!x.fait).length;return `<h2 style="font-size:1.45rem;margin-top:22px">Bonjour, Maître 👋</h2><div class="mut">Que souhaitez-vous faire aujourd’hui ?</div>
+ <div class="tiles"><button class="tile t1" data-a="tab" data-id="recherche"><span class="big">🔎</span><b>Rechercher un dossier</b>${S.dossiers.length} dossier(s)</button><button class="tile t2" data-a="tab" data-id="facturation"><span class="big">💶</span><b>État de la facturation</b>${eur(aFact())} HT à facturer</button><button class="tile t3" data-a="tab" data-id="modeles"><span class="big">📜</span><b>Modèles d’actes</b>${MODELES.length} trames</button><button class="tile t4" data-a="tab" data-id="agenda"><span class="big">🗓️</span><b>Agenda</b>${o} échéance(s) ouverte(s)</button></div>
+ <p class="mut small">Aussi : <button class="link" data-a="tab" data-id="dossiers">clients et dossiers</button>, <button class="link" data-a="tab" data-id="temps">saisie du temps</button>, <button class="link" data-a="tab" data-id="notes">notes et documents</button>.</p>`}
+function res(){const t=q.toLowerCase(),L=S.dossiers.filter(d=>{const c=S.clients.find(x=>x.id==d.cl)||{};return !t||[d.titre,d.statut,d.rg,d.adverse,d.conf,d.juridiction,c.nom,c.prenom,c.siren,c.email,...S.notes.filter(n=>n.d==d.id).map(n=>n.texte)].join(" ").toLowerCase().includes(t)});return L.map(d=>{const c=S.clients.find(x=>x.id==d.cl)||{},h=S.temps.filter(x=>x.d==d.id).reduce((a,x)=>a+x.h,0);return `<div class="item"><div class="grow"><b>${esc(d.titre)}</b><div>${esc(cn(c))}</div><div class="mut small">${d.statut}, ${S.echeances.filter(x=>x.d==d.id&&!x.fait).length} échéance(s) ouverte(s), ${+h.toFixed(2)} h</div></div><button class="btn" data-a="open" data-id="${d.id}">Ouvrir</button></div>`}).join("")||`<p class="mut">Aucun dossier ne correspond. Essayez un autre mot.</p>`}
+function vR(){return `<div class="form"><h2>Rechercher un dossier</h2><input id="q" data-a="q" value="${esc(q)}" placeholder="Intitulé, client, SIREN, mot d’une note…"></div><div class="panel" id="res">${res()}</div>`}
+function vF(){const sm=f=>S.factures.filter(f).reduce((a,x)=>a+ttc(x),0);
+ const L=[...S.factures].sort((a,b)=>b.date.localeCompare(a.date)).map(f=>{const d=S.dossiers.find(x=>x.id==f.d)||{},c=S.clients.find(x=>x.id==d.cl)||{},[msg,ok]=einv(c);return `<div class="item"><div class="grow"><b>Facture ${esc(f.num)}</b> <span class="chip">${f.statut}</span>${retard(f)?` <span class="late">En retard de ${-diff(f.ech)} j</span>`:""}${f.statut==="Payée"?" 🎉":""}<div>${esc(dn(f.d))}</div><div class="mut small">${esc(f.desc)}, émise le ${fd(f.date)}, échéance le ${fd(f.ech)}, ${eur(f.ht)} HT, ${eur(ttc(f))} TTC</div><div class="small ${ok?"mut":"soon"}">${esc(msg)}</div><div class="small"><input data-a="indy" data-id="${f.id}" value="${esc(f.indy||"")}" placeholder="N° de facture dans Indy" style="width:13rem"> <button class="link" data-a="rec" data-id="${f.id}">Récapitulatif pour Indy</button> · <button class="link" data-a="pdf" data-id="${f.id}">${f.statut==="Devis"?"Devis":"Facture"} PDF</button></div>${ind==f.id?`<textarea readonly rows="9">${esc(recap(f))}</textarea>`:""}</div><select style="width:auto" data-a="fstat" data-id="${f.id}">${["Devis","Brouillon","Émise","Payée"].map(s=>`<option ${s==f.statut?"selected":""}>${s}</option>`).join("")}</select><button class="x" data-a="delF" data-id="${f.id}" title="Supprimer">×</button></div>`}).join("")||`<p class="mut">Aucune facture pour l’instant.</p>`;
+ const A=S.dossiers.map(d=>{const m=S.temps.filter(x=>x.d==d.id&&!x.fact).reduce((a,x)=>a+x.h*x.taux,0);return m>0?`<div class="item"><div class="grow">${esc(dn(d.id))}<div class="mut small">${eur(m)} HT de temps non facturé</div></div><button class="btn" data-a="mkF" data-id="${d.id}">Créer la facture</button></div>`:""}).join("")||`<p class="mut">Tout est facturé. 🎉</p>`;
+ return `<div class="kpi"><div>À facturer<b>${eur(aFact())} HT</b></div><div>En attente de paiement<b>${eur(sm(f=>f.statut==="Émise"))}</b></div><div>En retard<b class="late">${eur(sm(retard))}</b></div><div>Encaissé<b>${eur(sm(f=>f.statut==="Payée"))}</b></div></div>
+ <p class="mut small">Facturation électronique : la réception est obligatoire depuis le 1er septembre 2026, l’émission le sera à partir du 1er septembre 2027 pour la plupart des cabinets. Vérifiez le calendrier en vigueur auprès de votre plateforme agréée.</p>
+ <div class="form"><h2>Facture forfaitaire, au résultat, d’acompte ou devis</h2><div class="row"><select id="m_d">${dopts()}</select><select id="m_k"><option>Facture forfaitaire</option><option>Facture au résultat</option><option>Facture d’acompte</option><option>Devis</option></select><input id="m_l" placeholder="Libellé"><input id="m_h" inputmode="decimal" placeholder="Montant HT en euros"></div><button class="btn" data-a="mkM">Créer</button></div>
+ <div class="form"><h2>Provisions, débours et fonds</h2><div class="row"><select id="p_d">${dopts()}</select><select id="p_k"><option>Provision reçue</option><option>Débours avancé</option><option>Fonds reçus (CARPA)</option></select><input id="p_m" inputmode="decimal" placeholder="Montant en euros"><input id="p_l" placeholder="Libellé"></div><button class="btn" data-a="addP">Enregistrer</button> <span class="mut small">Reçus : ${eur(fs("Provision reçue")+fs("Fonds reçus (CARPA)"))}, débours avancés : ${eur(fs("Débours avancé"))}</span>${S.fonds.map(f=>`<div class="item"><div class="grow">${esc(f.k)}, ${eur(f.mt)}<div class="mut small">${fd(f.date)}, ${esc(dn(f.d))}${f.desc?", "+esc(f.desc):""}</div></div><button class="x" data-a="delP" data-id="${f.id}" title="Supprimer">×</button></div>`).join("")}</div>
+ <div class="panel"><h2 style="margin-top:12px">À facturer</h2>${A}</div><div class="panel"><h2 style="margin-top:12px">Factures</h2>${L}</div>`}
+function vM(){if(!S.dossiers.length)return `<p class="mut">Créez d’abord un dossier pour remplir un modèle.</p>`;if(!S.dossiers.some(d=>d.id==sel))sel=S.dossiers[0].id;const m=MODELES.find(x=>x.id==mod)||MODELES[0],d=S.dossiers.find(x=>x.id==sel),c=S.clients.find(x=>x.id==d.cl)||{},t=R(m.txt,{client:cn(c)||"[Client]",adresse:(c.type==="morale"?c.siege:c.adresse)||"[Adresse]",dossier:d.titre,date:fd(today()),taux:"200"});
+ return `<div class="form"><h2>Modèles d’actes</h2><div class="row"><select data-a="selM">${MODELES.map(x=>`<option value="${x.id}" ${x.id==m.id?"selected":""}>${esc(x.nom)}</option>`).join("")}</select><select data-a="selDM">${dopts(sel)}</select></div><textarea id="m_out" rows="16">${esc(t)}</textarea><p><button class="btn" data-a="copy">Copier le texte</button> <span id="cp" class="mut small"></span></p><p class="mut small">Ces trames sont des points de départ : relisez-les et adaptez-les à chaque dossier avant tout envoi.</p></div>`}
+function monday(s){const d=new Date(s+"T00:00:00");d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}
+function wd(n){const d=new Date();let k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}return iso(d)}
+function demoEv(){return[{id:"v1",d:"d1",type:"audience",titre:"Audience, tribunal judiciaire",date:wd(1),debut:"10:00",fin:"12:00"},{id:"v2",d:"d2",type:"expertise",titre:"Réunion d’expertise",date:wd(2),debut:"14:00",fin:"16:30"},{id:"v3",d:"d1",type:"rdv",titre:"Rendez-vous client",date:wd(3),debut:"09:30",fin:"10:30"}]}
+const TYPES={audience:"Audience",expertise:"Expertise",rdv:"Rendez-vous",tache:"Tâche"};
+const tm=s=>{const [h,m]=s.split(":");return +h*60+ +m};
+const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const dur=e=>tm(e.fin)-tm(e.debut);
+function occ(d){const o=Array(36).fill(0);S.events.filter(e=>e.date==d).forEach(e=>{for(let i=0;i<36;i++){const s=540+i*15;if(s<tm(e.fin)&&s+15>tm(e.debut))o[i]=1}});return o}
+const freeMin=d=>occ(d).filter(x=>!x).length*15;
+function slots(n){const out=[],need=Math.ceil(n/15),now=new Date();for(let k=0;k<28&&out.length<4;k++){const dt=new Date();dt.setDate(dt.getDate()+k);if(dt.getDay()%6==0)continue;const d=iso(dt),o=occ(d);for(let i=0;i+need<=36;i++){const st=540+i*15;if(k==0&&st<=now.getHours()*60+now.getMinutes())continue;if(o.slice(i,i+need).every(x=>!x)){out.push({d,debut:hm(st),fin:hm(st+need*15)});break}}}return out}
+function vGF(){const o=`<option value="">Sans dossier</option>${dopts()}`;
+ return `<div class="form"><h2>Nouvel événement</h2><div class="row"><select id="v_k">${Object.entries(TYPES).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><select id="v_d">${o}</select><input id="v_l" placeholder="Intitulé (ex. audience de référé)"><input id="v_t" type="date" value="${today()}" aria-label="Date"><input id="v_a" type="time" value="09:00" aria-label="Début"><input id="v_b" type="time" value="10:00" aria-label="Fin"></div><button class="btn" data-a="addV">Ajouter à l’agenda</button></div>
+ <div class="form"><h2>Caler une tâche dans mes temps libres</h2><div class="row"><select id="k_d">${o}</select><input id="k_l" placeholder="Tâche à faire (ex. rédiger les conclusions)"><select id="k_m"><option value="30">30 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="180">3 h</option></select></div><button class="btn" data-a="find">Trouver des créneaux libres</button>${pend?`<p><b>${esc(pend.l)}</b>, créneaux libres (lun. à ven., 9h à 18h) :</p>`+(slots(pend.m).map((s,i)=>`<div class="item"><div class="grow">${new Date(s.d+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}, de ${s.debut} à ${s.fin}</div><button class="btn" data-a="cale" data-id="${i}">Caler ici</button></div>`).join("")||`<p class="mut">Aucun créneau libre sur les quatre prochaines semaines.</p>`):""}</div>`}
+function vGL(){const L=[...S.events].sort((a,b)=>(a.date+a.debut).localeCompare(b.date+b.debut)).map(e=>`<div class="item"><div class="day"><b>${e.date.slice(8)}</b>${MOIS[+e.date.slice(5,7)-1]}</div><div class="grow"><b>${esc(e.titre)}</b> <span class="chip">${TYPES[e.type]}</span><div class="mut small">${e.debut} à ${e.fin} (${+(dur(e)/60).toFixed(2)} h)${e.d?", "+esc(dn(e.d)):""}</div></div><button class="x" data-a="delV" data-id="${e.id}" title="Supprimer">×</button></div>`).join("")||`<p class="mut">Aucun événement pour l’instant.</p>`;return `<div class="panel"><h2 style="margin-top:12px">Audiences, expertises et tâches</h2>${L}</div>`+vE()}
+function vGS(){const h0=full?0:8,n=full?24:11,days=[...Array(7)].map((_,i)=>{const d=new Date(wk+"T00:00:00");d.setDate(d.getDate()+i);return iso(d)}),by=t=>S.events.filter(e=>e.type==t&&days.includes(e.date)).reduce((a,e)=>a+dur(e),0),fh=m=>+(m/60).toFixed(1)+" h",free=days.slice(0,5).reduce((a,d)=>a+freeMin(d),0),lab=new Date(wk+"T00:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+ const head=`<div class="ch"></div>`+days.map(d=>`<div class="ch ${d==today()?"now":""}">${new Date(d+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}${S.echeances.filter(x=>x.date==d&&!x.fait).map(x=>`<div class="dl">⏳ ${esc(x.lib)}</div>`).join("")}</div>`).join("");
+ const hrs=`<div>${[...Array(n)].map((_,i)=>`<div class="hr">${h0+i}h</div>`).join("")}</div>`;
+ const cols=days.map(d=>`<div class="col" style="height:${n*48}px">${S.events.filter(e=>e.date==d).map(e=>`<div class="ev ev-${e.type}" style="top:${Math.max(0,(tm(e.debut)-h0*60)*.8)}px;height:${Math.max(18,dur(e)*.8)}px" title="${esc(e.titre)}"><b>${e.debut}</b> ${esc(e.titre)}</div>`).join("")}</div>`).join("");
+ return `<div class="bar"><button class="btn" data-a="wk" data-id="-7" aria-label="Semaine précédente">‹</button><button class="btn" data-a="wk" data-id="0">Aujourd’hui</button><button class="btn" data-a="wk" data-id="7" aria-label="Semaine suivante">›</button><b>Semaine du ${lab}</b><button class="link" data-a="full">${full?"Revenir à 8 h – 19 h":"Voir les 24 h"}</button></div>
+ <div class="kpi"><div>Audiences<b>${fh(by("audience"))}</b></div><div>Expertises<b>${fh(by("expertise"))}</b></div><div>Tâches calées<b>${fh(by("tache"))}</b></div><div>Temps libre (lun. à ven., 9h à 18h)<b>${fh(free)}</b></div></div>
+ <div class="cal"><div class="cg">${head}${hrs}${cols}</div></div>
+ <p class="small mut leg"><i style="background:#a4343a"></i>Audience<i style="background:#5a4a9c"></i>Expertise<i style="background:#1f6fa8"></i>Rendez-vous<i style="background:#2c6e63"></i>Tâche<span>, ⏳ échéances. Pour supprimer un événement, passez en vue Liste.</span></p>`}
+function vG(){return `<div class="bar"><div class="seg"><button class="${av=="liste"?"on":""}" data-a="av" data-id="liste">Liste</button><button class="${av=="semaine"?"on":""}" data-a="av" data-id="semaine">Semaine</button></div></div>`+(av=="liste"?vGL():vGS())+vGF()}
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/3600)+" h "+String(Math.floor(s/60)%60).padStart(2,"0")+" min "+String(s%60).padStart(2,"0")+" s"};
+const fs=k=>S.fonds.filter(f=>f.k==k).reduce((a,f)=>a+f.mt,0);
+const recap=f=>{const d=S.dossiers.find(x=>x.id==f.d)||{},c=S.clients.find(x=>x.id==d.cl)||{};return["Client : "+cn(c),c.siren?"SIREN : "+c.siren:"",c.tva?"N° de TVA : "+c.tva:"","Adresse : "+((c.type==="morale"?(c.adrf||c.siege):(c.adrf||c.adresse))||""),"Dossier : "+d.titre,"Prestation de services : "+f.desc,"Montant HT : "+eur(f.ht),"TVA "+f.tva+" % : "+eur(f.ht*f.tva/100),"Échéance de paiement : "+fd(f.ech)].filter(Boolean).join("\n")};
+const chrUI=()=>S.chr?`<div class="form"><h2>Chronomètre en cours</h2><p><b id="chr">${fmt(Date.now()-S.chr.start)}</b>, ${esc(dn(S.chr.d))}</p><input id="c_x" placeholder="Description du travail" style="margin-bottom:10px"><button class="btn" data-a="stop">Arrêter et enregistrer</button></div>`:`<div class="form"><h2>Chronomètre</h2><div class="row"><select id="c_d">${dopts()}</select></div><button class="btn" data-a="go">Démarrer</button></div>`;
+function conflits(cl,adv){const c=S.clients.find(x=>x.id==cl)||{},nm=s=>String(s||"").toLowerCase().trim(),o=[];S.dossiers.forEach(d=>{const k=S.clients.find(x=>x.id==d.cl)||{};if(nm(adv)&&nm(adv)==nm(cn(k)))o.push("La partie adverse « "+adv+" » est déjà cliente ou client dans « "+d.titre+" ».");if(nm(d.adverse)&&nm(d.adverse)==nm(cn(c)))o.push("Ce client est partie adverse dans « "+d.titre+" ».")});return o}
+async function dl(name,data,type){
+ try{const d=window.claude&&await claude.use("downloads");if(d){await d.save({filename:name,data});return true}}catch(e){if(e&&e.code==="declined"){bmsg="Téléchargement annulé.";return false}}
+ try{const blob=new Blob([data],{type:type||"application/octet-stream"}),file=new File([blob],name,{type:blob.type});
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e&&e.name==="AbortError"){bmsg="Envoi annulé.";return false}}}
+  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return true}catch(e){bmsg="Le téléchargement a échoué.";return false}}
+const DELAIS=[["15 jours",0,15],["1 mois (ex. appel, cas général en matière civile)",1,0],["2 mois",2,0],["3 mois",3,0],["1 an",12,0],["2 ans",24,0],["5 ans (prescription de droit commun)",60,0]];
+function paques(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g2=Math.floor((b-f+1)/3),h=(19*a+b-d-g2+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
+function ferie(dt){const y=dt.getFullYear(),s=iso(dt).slice(5);if(["01-01","05-01","05-08","07-14","08-15","11-01","11-11","12-25"].includes(s))return true;const p=paques(y);return [1,39,50].some(n=>{const x=new Date(p);x.setDate(x.getDate()+n);return iso(x)==iso(dt)})}
+function calcDelai(start,mo,j){const d=new Date(start+"T00:00:00");if(mo){const q=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+mo);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(q,last))}else d.setDate(d.getDate()+j);const brut=iso(d);let rep=0;while(d.getDay()%6==0||ferie(d)){d.setDate(d.getDate()+1);rep++}return{date:iso(d),brut,rep}}
+const P=s=>String(s==null?"":s).replace(/[  ]/g," ");
+let lastAct=Date.now();
+function vLock(){const box=b=>`<div class="form" style="max-width:440px;margin:30px auto">${b}<p class="small ${/incorrect|correspond|doit|Cochez|erreur|n’est pas/.test(pmsg)?"late":"soon"}">${esc(pmsg)}</p></div>`,pw=(id,ph,ac)=>`<input id="${id}" type="password" autocomplete="${ac}" placeholder="${ph}" style="margin-bottom:8px">`;
+ if(lk==="key")return box(`<div style="font-size:2.2rem;text-align:center">🗝️</div><h2>Votre clé de secours</h2><p>Elle sert si vous oubliez votre mot de passe. <b>Elle ne sera plus jamais affichée.</b></p><div class="rk" id="rk_v">${RK}</div><p><button class="btn" data-a="rkcopy">Copier</button> ${window.claude?"":`<button class="btn" data-a="rkprint">Imprimer</button>`} <span id="rk_m" class="small mut"></span></p><p class="small mut">Recopiez-la ou imprimez-la, et rangez-la dans un endroit sûr, <b>à part</b> du disque dur de sauvegarde. Ne l’envoyez pas par e-mail. Sans mot de passe ni clé de secours, personne ne peut récupérer vos données.</p><label class="small" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="rk_ok"> J’ai noté ma clé de secours en lieu sûr</label><button class="btn" data-a="rkdone" style="width:100%">Continuer</button>`);
+ if(!ENV)return box(`<div style="font-size:2.2rem;text-align:center">⚖️</div><h2>Bienvenue dans Mon cabinet</h2><p class="small mut">Choisissez votre mot de passe. Il chiffre toutes vos données sur cet appareil : sans lui, personne ne peut les lire. Au moins 10 caractères ; une petite phrase facile à retenir est idéale.</p>${pw("p1","Mot de passe","new-password")}${pw("p2","Confirmer le mot de passe","new-password")}<button class="btn" data-a="mk" style="width:100%">Créer mon cabinet chiffré</button><hr style="border:0;border-top:1px solid var(--b);margin:18px 0"><p class="small"><b>Vous utilisez déjà Mon cabinet sur un autre appareil ?</b> Choisissez le dernier fichier envoyé (dans iCloud, Google Drive ou OneDrive) :</p><input type="file" data-a="first">`);
+ if(lk==="forgot")return box(`<h2>Mot de passe oublié</h2><p class="small mut">Saisissez votre clé de secours, puis choisissez un nouveau mot de passe.</p><input id="rk" placeholder="Clé de secours (XXXX-XXXX-…)" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin-bottom:8px">${pw("n1","Nouveau mot de passe","new-password")}${pw("n2","Confirmer le nouveau mot de passe","new-password")}<button class="btn" data-a="reco" style="width:100%">Changer le mot de passe</button><p><button class="link small" data-a="back">Retour</button></p>`);
+ return box(`<div style="font-size:2.4rem;text-align:center">🔒</div><h2 style="text-align:center">Cabinet verrouillé</h2>${pw("pin","Mot de passe","current-password")}<button class="btn" data-a="unlock" style="width:100%">Déverrouiller</button><p style="text-align:center"><button class="link small" data-a="forgot">Mot de passe oublié ?</button></p>`)}
+const CABF=[["nom","Nom (Maître …)"],["adresse","Adresse du cabinet"],["barreau","Barreau"],["siret","SIRET"],["tva","N° de TVA intracommunautaire"],["iban","IBAN pour le règlement"],["email","E-mail"],["tel","Téléphone"]];
+function vReg(){return `<div class="form"><h2>Identité du cabinet</h2><p class="mut small">Ces informations apparaissent en tête des factures PDF.</p><div class="row">${CABF.map(([f,l])=>`<label class="small mut">${l}<input data-a="cab" data-f="${f}" value="${esc(S.cab[f]||"")}"></label>`).join("")}</div><p class="small mut">Enregistrement automatique à chaque modification.</p></div>
+ <div class="form"><h2>Sécurité</h2><p class="small mut">Vos données sont chiffrées sur cet appareil (chiffrement AES 256 bits). Sans votre mot de passe ou votre clé de secours, personne ne peut les lire. Le cabinet se verrouille seul après 10 minutes sans activité.</p><button class="btn" data-a="lock">🔒 Verrouiller maintenant</button>
+ <h2 style="margin-top:18px">Changer le mot de passe</h2><div class="row"><input id="o1" type="password" autocomplete="current-password" placeholder="Mot de passe actuel"><input id="o2" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe"><input id="o3" type="password" autocomplete="new-password" placeholder="Confirmer le nouveau"></div><button class="btn" data-a="chpw">Changer le mot de passe</button> <button class="link small" data-a="newrk">Créer une nouvelle clé de secours</button><p class="small soon">${esc(pmsg)}</p><p class="small mut">Après un changement, envoyez le cabinet vers vos autres appareils : ils reprendront le nouveau mot de passe à la récupération du fichier.</p></div>
+ <div class="form"><h2>Installer sur cet appareil</h2>${window.claude?`<p class="small mut">L’installation sera possible quand le logiciel aura sa propre adresse (prochaine étape). Ici, vous testez la version d’essai.</p>`:matchMedia("(display-mode: standalone)").matches?`<p>✅ Le logiciel est installé sur cet appareil.</p>`:`${instP?`<p><button class="btn" data-a="inst">Installer Mon cabinet</button></p>`:""}<p class="small mut"><b>iPhone, iPad :</b> dans Safari, touchez le bouton Partager, puis « Sur l’écran d’accueil ».<br><b>Android :</b> dans Chrome, menu ⋮, puis « Installer l’application ».<br><b>Ordinateur :</b> dans Chrome ou Edge, cliquez sur l’icône d’installation à droite de la barre d’adresse.</p>`}</div>`}
+function vFiche(){if(!S.dossiers.length)return `<p class="mut">Aucun dossier pour l’instant.</p>`;if(!S.dossiers.some(d=>d.id==sel))sel=S.dossiers[0].id;
+ const d=S.dossiers.find(x=>x.id==sel),c=S.clients.find(x=>x.id==d.cl)||{},T=S.temps.filter(x=>x.d==d.id),h=T.reduce((a,x)=>a+x.h,0),nf=T.filter(x=>!x.fact).reduce((a,x)=>a+x.h*x.taux,0),F=S.factures.filter(x=>x.d==d.id),E=S.echeances.filter(x=>x.d==d.id).sort((a,b)=>a.date.localeCompare(b.date)),V=S.events.filter(x=>x.d==d.id).sort((a,b)=>(a.date+a.debut).localeCompare(b.date+b.debut)),Fo=S.fonds.filter(x=>x.d==d.id),sf=k=>Fo.filter(x=>x.k==k).reduce((a,x)=>a+x.mt,0),N=S.notes.filter(x=>x.d==d.id).sort((a,b)=>b.date.localeCompare(a.date)),Do=S.docs.filter(x=>x.d==d.id);
+ const inp=(a,id,f,l,v)=>`<label class="small mut">${l}<input data-a="${a}" data-id="${id}" data-f="${f}" value="${esc(v||"")}"></label>`;
+ const sec=(t,b,go)=>`<div class="panel"><h2 style="margin-top:12px">${t}${go?` <button class="link small" data-a="tab" data-id="${go}">gérer</button>`:""}</h2>${b}</div>`;
+ return `<div class="form"><h2>Dossier</h2><select data-a="selD">${dopts(sel)}</select></div>
+ <div class="kpi"><div>Statut<b>${esc(d.statut)}</b></div><div>Temps passé<b>${+h.toFixed(2)} h</b></div><div>Non facturé<b>${eur(nf)} HT</b></div><div>Provisions et fonds reçus<b>${eur(sf("Provision reçue")+sf("Fonds reçus (CARPA)"))}</b></div><div>Débours avancés<b>${eur(sf("Débours avancé"))}</b></div></div>
+ <div class="form"><h2>Procédure</h2><div class="row">${[["titre","Intitulé"],["juridiction","Juridiction"],["rg","N° de RG"],["adverse","Partie adverse"],["conf","Confrère adverse"],["etape","Étape de la procédure"]].map(([f,l])=>inp("dedit",d.id,f,l,d[f])).join("")}</div></div>
+ <div class="form"><h2>Client : ${esc(cn(c))} <span class="mut small">${c.type==="morale"?"personne morale":"personne physique"}</span></h2><div class="small ${einv(c)[1]?"mut":"soon"}" style="margin-bottom:8px">${esc(einv(c)[0])}</div><div class="row">${(FIELDS[c.type]||[]).map(([f,l])=>inp("cedit",c.id,f,l,c[f])).join("")}</div><p class="small mut">Les modifications sont enregistrées automatiquement.</p></div>
+ ${sec("Échéances et délais",E.map(x=>`<div class="item"><div class="day"><b>${x.date.slice(8)}</b>${MOIS[+x.date.slice(5,7)-1]}</div><div class="grow ${x.fait?"done":""}">${esc(x.lib)}${x.k&&x.k!=="Échéance simple"?` <span class="chip">${esc(x.k)}</span>`:""}</div>${x.fait?`<span class="mut">Fait</span>`:diff(x.date)<0?`<span class="late">En retard</span>`:`<span class="${diff(x.date)<=7?"soon":"mut"}">Dans ${diff(x.date)} j</span>`}</div>`).join("")||`<p class="mut">Aucune échéance.</p>`,"agenda")}
+ ${sec("Audiences, expertises et rendez-vous",V.map(e=>`<div class="item"><div class="day"><b>${e.date.slice(8)}</b>${MOIS[+e.date.slice(5,7)-1]}</div><div class="grow">${esc(e.titre)} <span class="chip">${TYPES[e.type]}</span><div class="mut small">${e.debut} à ${e.fin}</div></div></div>`).join("")||`<p class="mut">Rien de prévu.</p>`,"agenda")}
+ ${sec("Factures",F.map(f=>`<div class="item"><div class="grow">Facture ${esc(f.num)} <span class="chip">${f.statut}</span><div class="mut small">${esc(f.desc)}, ${eur(ttc(f))} TTC</div></div><button class="link" data-a="pdf" data-id="${f.id}">PDF</button></div>`).join("")||`<p class="mut">Aucune facture.</p>`,"facturation")}
+ ${sec("Notes",N.slice(0,3).map(x=>`<div class="item"><div class="grow"><div class="mut small">${fd(x.date)}</div>${esc(x.texte).replace(/\n/g,"<br>")}</div></div>`).join("")||`<p class="mut">Aucune note.</p>`,"notes")}
+ ${sec("Documents",Do.map(x=>`<div class="item">📄 ${esc(x.nom)}</div>`).join("")||`<p class="mut">Aucun document référencé.</p>`,"notes")}`}
+async function pdf(id){const f=S.factures.find(x=>x.id==id);if(!f)return;const J=window.jspdf;if(!J){bmsg="Le module PDF n’a pas pu se charger. Rechargez la page.";render();return}
+ const d=S.dossiers.find(x=>x.id==f.d)||{},c=S.clients.find(x=>x.id==d.cl)||{},C=S.cab||{},doc=new J.jsPDF({unit:"mm",format:"a4"}),e2=n=>P(eur(n)),dv=f.statut==="Devis";let y=20;
+ doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text(P(C.nom||"Maître [Nom]"),20,y);doc.setFont("helvetica","normal");doc.setFontSize(9.5);
+ [C.barreau?"Avocate au Barreau de "+C.barreau:"",C.adresse,C.siret?"SIRET "+C.siret:"",C.tva?"TVA "+C.tva:"",[C.email,C.tel].filter(Boolean).join(" · ")].filter(Boolean).forEach(l=>{y+=5;doc.text(P(l),20,y)});
+ let yc=44;doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.text(P(cn(c)),118,yc);doc.setFont("helvetica","normal");doc.setFontSize(9.5);
+ [c.type==="morale"?[c.forme,c.capital?"capital "+c.capital:""].filter(Boolean).join(", "):"",c.adrf||(c.type==="morale"?c.siege:c.adresse),c.siren?"SIREN "+c.siren:"",c.tva?"TVA "+c.tva:"",c.svc?"Code service "+c.svc:""].filter(Boolean).forEach(l=>{doc.splitTextToSize(P(l),75).forEach(s=>{yc+=5;doc.text(s,118,yc)})});
+ y=Math.max(y,yc)+16;doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text((dv?"DEVIS":"FACTURE")+" N° "+P(f.num),20,y);if(f.statut==="Brouillon"){doc.setFontSize(9);doc.setTextColor(164,52,58);doc.text("BROUILLON, NON ÉMISE",150,y);doc.setTextColor(0)}
+ doc.setFont("helvetica","normal");doc.setFontSize(9.5);y+=7;doc.text("Date : "+fd(f.date)+(dv?"":"     Échéance de paiement : "+fd(f.ech)),20,y);y+=5;doc.text(P("Dossier : "+(d.titre||"")+(d.rg?", RG "+d.rg:"")),20,y);
+ y+=10;doc.setFillColor(234,240,243);doc.rect(20,y-5,170,8,"F");doc.setFont("helvetica","bold");doc.text("Désignation",23,y);doc.text("Montant HT",187,y,{align:"right"});doc.setFont("helvetica","normal");
+ const lig=doc.splitTextToSize(P("Prestations de services juridiques : "+f.desc),120);y+=8;lig.forEach((s,i)=>{doc.text(s,23,y+i*5)});doc.text(e2(f.ht),187,y,{align:"right"});y+=lig.length*5+4;doc.line(20,y,190,y);
+ y+=7;[["Total HT",e2(f.ht)],["TVA "+f.tva+" %",e2(f.ht*f.tva/100)]].forEach(([a,b])=>{doc.text(a,140,y);doc.text(b,187,y,{align:"right"});y+=6});doc.setFont("helvetica","bold");doc.text("Total TTC",140,y);doc.text(e2(ttc(f)),187,y,{align:"right"});doc.setFont("helvetica","normal");
+ y+=16;doc.setFontSize(8.5);const M=[dv?"Devis valable 30 jours. Les honoraires définitifs sont fixés par la convention d’honoraires.":"Règlement par virement"+(C.iban?" : IBAN "+C.iban:"")+". Pas d’escompte pour paiement anticipé.",!dv&&c.type==="morale"?"En cas de retard de paiement : pénalités au taux de trois fois le taux d’intérêt légal et indemnité forfaitaire pour frais de recouvrement de 40 € (art. L. 441-10 du Code de commerce).":"",!dv&&c.type!=="morale"?"En cas de retard de paiement, des pénalités au taux de l’intérêt légal pourront être appliquées.":"","En cas de différend sur les honoraires, le client peut saisir le bâtonnier de l’Ordre, ou le médiateur de la consommation de la profession d’avocat s’il est un particulier."].filter(Boolean);
+ M.forEach(m=>doc.splitTextToSize(P(m),170).forEach(s=>{doc.text(s,20,y);y+=4.3}));
+ if(await dl((dv?"devis-":"facture-")+f.num+".pdf",doc.output("arraybuffer")))bmsg="PDF enregistré.";render()}
+setInterval(()=>{if(DK&&lk!=="key"&&Date.now()-lastAct>6e5)ACT.lock()},15000);
+setInterval(()=>{const e=document.getElementById("chr");if(e&&S&&S.chr)e.textContent=fmt(Date.now()-S.chr.start)},1000);
+const ACT={
+ tab:id=>{tab=id;render()},
+ full:()=>{full=!full;render()},
+ rec:id=>{ind=ind==id?"":id;render()},
+ go:()=>{const d=g("c_d");if(!d)return;S.chr={d,start:Date.now()};commit()},
+ stop:()=>{const c=S.chr,h=Math.max(.01,+((Date.now()-c.start)/3600000).toFixed(2));S.temps.push({id:uid(),d:c.d,date:today(),h,taux:200,desc:g("c_x")});S.chr=null;commit()},
+ addP:()=>{const d=g("p_d"),mt=parseFloat(g("p_m").replace(",","."));if(!d||!(mt>0))return;S.fonds.push({id:uid(),d,k:g("p_k"),date:today(),mt,desc:g("p_l")});commit()},
+ delP:id=>{S.fonds=S.fonds.filter(x=>x.id!=id);commit()},
+ mkM:()=>{const d=g("m_d"),k=g("m_k"),l=g("m_l"),ht=parseFloat(g("m_h").replace(",","."));if(!d||!(ht>0))return;const c=S.clients.find(x=>x.id==(S.dossiers.find(y=>y.id==d)||{}).cl)||{},n=Math.max(0,...S.factures.map(f=>+f.num.split("-")[1]||0))+1;S.factures.push({id:uid(),d,num:new Date().getFullYear()+"-"+String(n).padStart(3,"0"),date:today(),ech:addDays(+c.delai||30),ht,tva:TVA,statut:k==="Devis"?"Devis":"Brouillon",desc:k+(l?", "+l:"")});commit()},
+ bk:async()=>{await saving;if(await dl("sauvegarde-cabinet-"+stamp()+".cabinet",JSON.stringify(ENV))){S.bk=today();bmsg="Sauvegarde chiffrée enregistrée : copiez le fichier sur votre disque dur externe.";save()}render()},
+ sync:async()=>{await saving;if(await dl("mon-cabinet-synchro-"+stamp()+".cabinet",JSON.stringify(ENV))){S.sy=Date.now();bmsg="Fichier créé. Rangez-le dans votre dossier « Mon cabinet » sur iCloud Drive, Google Drive ou OneDrive, puis récupérez-le sur l’autre appareil.";save()}render()},
+ impOk:()=>{if(pendImp)applyImp()},
+ impNo:()=>{pendImp=null;bmsg="Récupération annulée.";render()},
+ inst:async()=>{if(!instP)return;instP.prompt();try{await instP.userChoice}catch(e){}instP=null;render()},
+ ics:async()=>{const z=s=>s.split("-").join(""),t=s=>s.replace(":","")+"00",x=s=>String(s).replace(/[,;]/g," "),L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Cabinet prototype//FR"];S.events.forEach(e=>L.push("BEGIN:VEVENT","UID:"+e.id+"@cabinet","DTSTAMP:"+z(today())+"T000000","DTSTART:"+z(e.date)+"T"+t(e.debut),"DTEND:"+z(e.date)+"T"+t(e.fin),"SUMMARY:"+x(TYPES[e.type]+" : "+e.titre),"END:VEVENT"));S.echeances.filter(e=>!e.fait).forEach(e=>L.push("BEGIN:VEVENT","UID:"+e.id+"@cabinet","DTSTAMP:"+z(today())+"T000000","DTSTART;VALUE=DATE:"+z(e.date),"SUMMARY:"+x("Échéance : "+e.lib),"END:VEVENT"));L.push("END:VCALENDAR");if(await dl("agenda-cabinet.ics",L.join("\r\n")))bmsg="Agenda exporté : importez le fichier dans Google Agenda ou Outlook.";render()},
+ csv:async()=>{const q=v=>'"'+String(v==null?'':v).split('"').join('""')+'"',rows=[["Numéro","Date","Échéance","Client","Dossier","HT","TVA %","TTC","Statut","Réf Indy"],...S.factures.map(f=>{const d=S.dossiers.find(x=>x.id==f.d)||{},c=S.clients.find(x=>x.id==d.cl)||{};return[f.num,f.date,f.ech,cn(c),d.titre,f.ht,f.tva,ttc(f).toFixed(2),f.statut,f.indy||""]})];if(await dl("factures-cabinet.csv","\ufeff"+rows.map(r=>r.map(q).join(";")).join("\r\n")))bmsg="Factures exportées.";render()},
+ av:id=>{av=id;render()},
+ wk:id=>{if(id==="0")wk=monday(today());else{const d=new Date(wk+"T00:00:00");d.setDate(d.getDate()+ +id);wk=iso(d)}render()},
+ addV:()=>{const l=g("v_l"),date=g("v_t"),debut=g("v_a"),fin=g("v_b");if(!l||!date||!debut||!fin||tm(fin)<=tm(debut))return;S.events.push({id:uid(),d:g("v_d"),type:g("v_k"),titre:l,date,debut,fin});if(av==="semaine")wk=monday(date);commit()},
+ delV:id=>{S.events=S.events.filter(x=>x.id!=id);commit()},
+ find:()=>{const l=g("k_l");if(!l)return;pend={l,d:g("k_d"),m:+g("k_m")};render()},
+ cale:i=>{const s=slots(pend.m)[+i];if(!s)return;S.events.push({id:uid(),d:pend.d,type:"tache",titre:pend.l,date:s.d,debut:s.debut,fin:s.fin});pend=null;commit()},
+ open:id=>{sel=id;tab="fiche";render()},
+ pdf:id=>pdf(id),
+ calc:()=>{const s=g("e_s"),p=DELAIS[+g("e_p")];if(!s||!p)return;const r=calcDelai(s,p[1],p[2]);document.getElementById("e_t").value=r.date;dcalc="Date limite : "+fd(r.date)+(r.rep?" (le "+fd(r.brut)+" tombe un samedi, un dimanche ou un jour férié : report au premier jour ouvrable)":"")+". Calcul indicatif, à vérifier selon la matière, le mode de notification et les éventuels délais de distance.";document.getElementById("e_c").textContent=dcalc},
+ mk:async()=>{const a=gv("p1"),b=gv("p2");if(a.length<10)return lmsg("Le mot de passe doit faire au moins 10 caractères.");if(a!==b)return lmsg("Les deux mots de passe ne correspondent pas.");await work(()=>create(a))},
+ rkcopy:async()=>{let ok=false;try{await navigator.clipboard.writeText(RK);ok=true}catch(e){}document.getElementById("rk_m").textContent=ok?"Copiée ✓ (collez-la dans un endroit sûr, pas dans un e-mail)":"Recopiez-la à la main."},
+ rkprint:()=>{try{const w=window.open("","_blank");w.document.write(`<title>Clé de secours</title><body style="font-family:system-ui;padding:40px"><h1>Mon cabinet : clé de secours</h1><p style="font:600 22px monospace;border:2px dashed #2c6e63;padding:14px">${RK}</p><p>Créée le ${fd(today())}. À ranger en lieu sûr, à part du disque dur de sauvegarde.</p></body>`);w.document.close();w.print()}catch(e){document.getElementById("rk_m").textContent="Impression impossible ici : recopiez la clé à la main."}},
+ rkdone:()=>{const c=document.getElementById("rk_ok");if(!c||!c.checked)return lmsg("Cochez la case une fois la clé notée.");RK="";lk="";pmsg="";render()},
+ unlock:async()=>{const v=gv("pin");if(!v)return;await work(async()=>{try{await openWith(await unwrap(v,ENV.wp));pmsg=""}catch(e){pmsg="Mot de passe incorrect."}})},
+ forgot:()=>{lk="forgot";pmsg="";render()},
+ back:()=>{lk="";pmsg="";render()},
+ reco:async()=>{const k=normRK(gv("rk")),a=gv("n1"),b=gv("n2");if(a.length<10)return lmsg("Le mot de passe doit faire au moins 10 caractères.");if(a!==b)return lmsg("Les deux mots de passe ne correspondent pas.");await work(async()=>{let raw;try{raw=await unwrap(k,ENV.wr)}catch(e){pmsg="Clé de secours incorrecte.";return}ENV.wp=await wrap(a,raw);ENV.pwAt=Date.now();writeEnv();await openWith(raw);lk="";pmsg="";bmsg="Nouveau mot de passe enregistré. Votre clé de secours reste la même."})},
+ lock:async()=>{await saving;RAW=DK=S=null;lk="";pmsg="";render()},
+ chpw:async()=>{const o=gv("o1"),a=gv("o2"),b=gv("o3");if(a.length<10)return lmsg("Le nouveau mot de passe doit faire au moins 10 caractères.");if(a!==b)return lmsg("Les deux nouveaux mots de passe ne correspondent pas.");await work(async()=>{try{await unwrap(o,ENV.wp)}catch(e){pmsg="Mot de passe actuel incorrect.";return}ENV.wp=await wrap(a,RAW);ENV.pwAt=Date.now();writeEnv();pmsg="Mot de passe changé."})},
+ newrk:async()=>{const o=gv("o1");if(!o)return lmsg("Saisissez d’abord votre mot de passe actuel dans le premier champ.");await work(async()=>{try{await unwrap(o,ENV.wp)}catch(e){pmsg="Mot de passe actuel incorrect.";return}RK=newRK();ENV.wr=await wrap(normRK(RK),RAW);ENV.pwAt=Date.now();writeEnv();lk="key";pmsg="L’ancienne clé de secours ne fonctionne plus."})},
+ delF:id=>{S.factures=S.factures.filter(x=>x.id!=id);commit()},
+ mkF:id=>{const t=S.temps.filter(x=>x.d==id&&!x.fact);if(!t.length)return;const d=S.dossiers.find(y=>y.id==id)||{},c=S.clients.find(x=>x.id==d.cl)||{},ht=t.reduce((a,x)=>a+x.h*x.taux,0),n=Math.max(0,...S.factures.map(f=>+f.num.split("-")[1]||0))+1;t.forEach(x=>x.fact=true);S.factures.push({id:uid(),d:id,num:new Date().getFullYear()+"-"+String(n).padStart(3,"0"),date:today(),ech:addDays(+c.delai||30),ht,tva:TVA,statut:"Brouillon",desc:"Honoraires, "+t.length+" saisie(s) de temps"});commit()},
+ copy:()=>{const t=document.getElementById("m_out");t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}document.getElementById("cp").textContent=ok?"Copié ✓":"Texte sélectionné : copiez-le avec Ctrl+C (ou appui long sur mobile)."},
+ addC:()=>{const k=g("c_k"),c={id:uid(),type:k};FIELDS[k].forEach(([f])=>c[f]=g(k+"_"+f));if(!c.nom)return;S.clients.push(c);commit()},
+ addD:()=>{const cl=g("d_c"),titre=g("d_t");if(!cl||!titre)return;const d={id:uid(),cl,titre,statut:"En cours",juridiction:g("d_j"),rg:g("d_r"),adverse:g("d_a"),conf:g("d_f"),aj:g("d_h"),etape:g("d_e")},msgs=conflits(cl,d.adverse);if(msgs.length){confl={d,msgs};render();return}S.dossiers.push(d);commit()},
+ addDf:()=>{S.dossiers.push(confl.d);confl=null;commit()},
+ noD:()=>{confl=null;render()},
+ delD:id=>{S.dossiers=S.dossiers.filter(x=>x.id!=id);["echeances","temps","notes","docs"].forEach(k=>S[k]=S[k].filter(x=>x.d!=id));commit()},
+ addE:()=>{const d=g("e_d"),lib=g("e_l"),date=g("e_t");if(!d||!lib||!date)return;S.echeances.push({id:uid(),d,lib,date,fait:false,k:g("e_k")});commit()},
+ delE:id=>{S.echeances=S.echeances.filter(x=>x.id!=id);commit()},
+ addT:()=>{const d=g("t_d"),date=g("t_t"),h=parseFloat(g("t_h").replace(",",".")),taux=parseFloat(g("t_r").replace(",","."));if(!d||!date||!(h>0)||!(taux>=0))return;S.temps.push({id:uid(),d,date,h,taux,desc:g("t_x")});commit()},
+ delT:id=>{S.temps=S.temps.filter(x=>x.id!=id);commit()},
+ addN:()=>{const texte=g("n_t");if(!texte)return;S.notes.push({id:uid(),d:sel,date:today(),texte});commit()},
+ delN:id=>{S.notes=S.notes.filter(x=>x.id!=id);commit()},
+ addDoc:()=>{const nom=g("n_f");if(!nom)return;S.docs.push({id:uid(),d:sel,nom});commit()},
+ delDoc:id=>{S.docs=S.docs.filter(x=>x.id!=id);commit()},
+ reset:()=>{if(!armed){armed=true;render();return}S=demo();armed=false;sel="";commit()}
+};
+function commit(){save();render()}
+function render(){
+ if(!DK||lk==="key"){["nav","alert","foot"].forEach(i=>document.getElementById(i).innerHTML="");document.getElementById("app").innerHTML=vLock();const p=document.getElementById("pin")||document.getElementById("p1");if(p)p.focus();return}
+ document.getElementById("nav").innerHTML=TABS.map(([k,l])=>`<button class="tab ${k==tab?"on":""}" data-a="tab" data-id="${k}">${l}</button>`).join("");
+ const open=S.echeances.filter(x=>!x.fait),late=open.filter(x=>diff(x.date)<0).length,soon=open.filter(x=>{const n=diff(x.date);return n>=0&&n<=7}).length,p=[];
+ if(late)p.push(`${late} échéance(s) en retard`);if(soon)p.push(`${soon} échéance(s) à traiter sous 7 jours`);
+ const cr=open.filter(x=>x.k&&x.k!=="Échéance simple"&&diff(x.date)<=30).sort((a,b)=>a.date.localeCompare(b.date)),bd=S.bk?-diff(S.bk):null;
+ document.getElementById("alert").innerHTML=(cr.length?`<div class="alert"><b>Délais à ne pas manquer :</b>${cr.map(x=>`<div class="${diff(x.date)<=7?"late":"soon"}">${esc(x.k)} : ${esc(x.lib)}, ${diff(x.date)<0?"dépassé de "+-diff(x.date)+" j":"dans "+diff(x.date)+" j"} (${fd(x.date)}), ${esc(dn(x.d))}</div>`).join("")}</div>`:"")+(p.length?`<div class="alert"><b>À surveiller :</b> ${p.join(" ; ")}.</div>`:"")+(bd===null||bd>=7?`<div class="alert">💾 ${bd===null?"Aucune sauvegarde enregistrée.":"Dernière sauvegarde il y a "+bd+" jours."} <button class="link" data-a="bk">Sauvegarder maintenant</button></div>`:"");
+ document.getElementById("app").innerHTML=({accueil:vA,dossiers:vD,fiche:vFiche,recherche:vR,facturation:vF,agenda:vG,modeles:vM,temps:vT,notes:vN,reglages:vReg})[tab]();
+ document.getElementById("foot").innerHTML=`<div class="form"><h2>Synchroniser mes appareils</h2><p class="small mut">1. Sur l’appareil où vous avez travaillé : « Envoyer », puis rangez le fichier dans votre dossier « Mon cabinet » (iCloud Drive, Google Drive ou OneDrive).<br>2. Sur l’autre appareil : « Récupérer », puis choisissez le fichier le plus récent. Le fichier est chiffré : sans votre mot de passe, il est illisible.</p>${pendImp?`<div class="alert">Ce fichier date du <b>${dt(pendImp.o.maj)}</b>, alors que vos données sur cet appareil sont plus récentes (<b>${dt(ENV.maj)}</b>). Le récupérer remplacera vos données actuelles.<p><button class="btn" data-a="impOk">Récupérer quand même</button> <button class="link" data-a="impNo">Annuler</button></p></div>`:""}<button class="btn" data-a="sync">📤 Envoyer vers mes autres appareils</button> <label class="btn" style="display:inline-block">📥 Récupérer un fichier<input type="file" data-a="imp" hidden></label><p class="small mut">Dernier envoi depuis cet appareil : ${S.sy?dt(S.sy):"jamais"}.</p></div>
+ <div class="form"><h2>Sauvegarde et export</h2><p class="mut small">Dernière sauvegarde : ${S.bk?fd(S.bk):"jamais"}. ${esc(bmsg)}</p><button class="btn" data-a="bk">💾 Sauvegarde chiffrée (disque externe)</button> <button class="btn" data-a="ics">Exporter l’agenda (.ics)</button> <button class="btn" data-a="csv">Exporter les factures (.csv)</button> <button class="btn" data-a="lock">🔒 Verrouiller</button><p class="small mut">Pour restaurer une sauvegarde, utilisez « Récupérer un fichier » ci-dessus. Les exports .ics et .csv ne sont pas chiffrés : ne les laissez pas traîner.</p></div><p class="small mut">Rappels sur téléphone : exportez l’agenda et ouvrez le fichier sur votre téléphone ; c’est son agenda qui vous préviendra.</p><button class="link small" data-a="reset">${armed?"Cliquez de nouveau pour effacer vos saisies et restaurer les exemples":"Restaurer les données d’exemple"}</button>`;
+}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||["SELECT","INPUT","TEXTAREA"].includes(el.tagName))return;if(el.dataset.a!=="reset")armed=false;const f=ACT[el.dataset.a];if(f)f(el.dataset.id)});
+document.addEventListener("input",e=>{if(e.target.dataset.a==="q"){q=e.target.value;document.getElementById("res").innerHTML=res()}});
+document.addEventListener("change",e=>{const el=e.target,a=el.dataset.a;
+ if(a==="togE"){const x=S.echeances.find(y=>y.id==el.dataset.id);if(x){x.fait=el.checked;commit()}}
+ else if(a==="statut"){const x=S.dossiers.find(y=>y.id==el.dataset.id);if(x){x.statut=el.value;commit()}}
+ else if(a==="selD"||a==="selDM"){sel=el.value;render()}
+ else if(a==="selM"){mod=el.value;render()}
+ else if(a==="indy"){const f=S.factures.find(y=>y.id==el.dataset.id);if(f){f.indy=el.value;save()}}
+ else if(a==="imp"){readF(el.files[0],async t=>{let o;try{o=JSON.parse(t)}catch(x){bmsg="Fichier non reconnu.";return render()}
+  if(o&&o.v===3&&o.data){let data;try{data=JSON.parse(td.decode(await unaes(DK,o.data)))}catch(x){bmsg="Ce fichier vient d’un autre cabinet ou il est abîmé : il n’a pas pu être ouvert.";return render()}pendImp={o,data};if((o.maj||0)<(ENV.maj||0)){bmsg="";return render()}applyImp()}
+  else if(o&&Array.isArray(o.clients)&&Array.isArray(o.dossiers)){S=norm(o);bmsg="Ancienne sauvegarde non chiffrée restaurée ; elle est maintenant chiffrée. Supprimez l’ancien fichier.";commit()}
+  else{bmsg="Fichier non reconnu.";render()}});el.value=""}
+ else if(a==="first"){readF(el.files[0],t=>{let o;try{o=JSON.parse(t)}catch(x){o=null}if(o&&o.v===3&&o.wp&&o.wr&&o.data){ENV=o;writeEnv();pmsg="Fichier récupéré. Saisissez le mot de passe de votre cabinet.";render()}else lmsg("Ce fichier n’est pas un fichier Mon cabinet chiffré.")});el.value=""}
+ else if(a==="cab"){S.cab[el.dataset.f]=el.value.trim();save()}
+ else if(a==="dedit"){const x=S.dossiers.find(y=>y.id==el.dataset.id);if(x){x[el.dataset.f]=el.value.trim();commit()}}
+ else if(a==="cedit"){const x=S.clients.find(y=>y.id==el.dataset.id);if(x){x[el.dataset.f]=el.value.trim();if(el.dataset.f==="nom"&&!x.nom)return;commit()}}
+ else if(a==="fstat"){const f=S.factures.find(y=>y.id==el.dataset.id);if(f){f.statut=el.value;commit()}}
+ else if(a==="ctype"){["physique","morale"].forEach(k=>document.getElementById("cf_"+k).hidden=el.value!==k)}});
+["click","keydown","input"].forEach(t=>document.addEventListener(t,()=>lastAct=Date.now(),true));
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const m={pin:"unlock",p2:"mk",n2:"reco"}[e.target.id];if(m)ACT[m]()});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instP=e;if(DK&&tab==="reglages")render()});
+try{if("serviceWorker" in navigator&&!window.claude&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+render();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</body>
+</html>
