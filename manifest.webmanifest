@@ -1,6 +1,6 @@
 {
-  "name": "Mon cabinet",
-  "short_name": "Mon cabinet",
+  "name": "Mon Cabinet",
+  "short_name": "Mon Cabinet",
   "description": "Gestion de mes dossiers d’avocate : clients, échéances, agenda, temps et facturation. Données chiffrées sur l’appareil.",
   "lang": "fr",
   "start_url": "./",
